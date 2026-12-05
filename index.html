@@ -791,8 +791,8 @@
         async function callGeminiAPI(userPrompt, activeModeKey) {
             // Add your Gemini API key here for private/local testing only.
             // Do NOT publish a real API key in a public GitHub repository or public HTML.
-            const apiKey = "PASTE_YOUR_GEMINI_API_KEY_HERE";
-            if (!apiKey || apiKey === "PASTE_YOUR_GEMINI_API_KEY_HERE") {
+            const apiKey = "Ab8RN6ItXhohtSnvkkfVJWahMj12Dnw3ihrokj-qK58qQ17o3A"
+            if (!apiKey || apiKey === "Ab8RN6ItXhohtSnvkkfVJWahMj12Dnw3ihrokj-qK58qQ17o3A") {
                 throw new Error("Gemini API key is not configured. Add your key in the callGeminiAPI function.");
             }
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
