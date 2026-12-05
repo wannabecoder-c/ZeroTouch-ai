@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZeroTouch AI — Expressive Intelligent Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for Code Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        surface: '#121216',
+                        surfaceHover: '#1c1c22',
+                        borderSubtle: '#27272a'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        /* ZeroTouch Eyes Styling & Animations */
+        :root {
+            --eye-primary: #38bdf8; /* Default Standard Cyan */
+            --eye-glow: rgba(56, 189, 248, 0.45);
+            --eye-height: 76px;
+            --eye-width: 58px;
+            --eye-radius: 28px;
+        }
+
+        .eye-container {
+            transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .zt-eye {
+            width: var(--eye-width);
+            height: var(--eye-height);
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--eye-primary) 45%, #0284c7 100%);
+            border-radius: var(--eye-radius);
+            box-shadow: 
+                0 0 25px var(--eye-glow),
+                0 0 60px var(--eye-glow),
+                inset 0 0 12px rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            transition: 
+                width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                height 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                border-radius 0.35s ease,
+                box-shadow 0.4s ease,
+                background 0.4s ease,
+                transform 0.2s ease;
+        }
+
+        /* Specular highlight inside eye */
+        .zt-eye::after {
+            content: '';
+            position: absolute;
+            top: 14%;
+            left: 20%;
+            width: 28%;
+            height: 22%;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 50%;
+            filter: blur(0.5px);
+            transition: all 0.3s ease;
+        }
+
+        /* Eyelids for blinking and expressions */
+        .eyelid-top, .eyelid-bottom {
+            position: absolute;
+            left: -10%;
+            width: 120%;
+            background-color: #09090b;
+            z-index: 10;
+            transition: height 0.14s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s ease;
+        }
+
+        .eyelid-top {
+            top: 0;
+            height: 0%;
+        }
+
+        .eyelid-bottom {
+            bottom: 0;
+            height: 0%;
+        }
+
+        /* Blink state */
+        .is-blinking .eyelid-top {
+            height: 55%;
+        }
+        .is-blinking .eyelid-bottom {
+            height: 55%;
+        }
+
+        /* Mode-specific eye expressions */
+        /* Deeper Analysis: Focused narrow squint */
+        .mode-analysis .eyelid-top {
+            height: 24%;
+        }
+        .mode-analysis .eyelid-bottom {
+            height: 20%;
+        }
+
+        /* Code Friendly: Tech visor rectangular shape */
+        .mode-code .zt-eye {
+            border-radius: 14px;
+            width: 64px;
+            height: 62px;
+        }
+
+        /* Creative Spark: Wide, energetic, slightly tilted */
+        .mode-creative .zt-eye {
+            width: 64px;
+            height: 82px;
+            border-radius: 34px;
+        }
+
+        /* Concise: Sleek minimalist horizontal pill */
+        .mode-concise .zt-eye {
+            width: 66px;
+            height: 44px;
+            border-radius: 22px;
+        }
+
+        /* Thinking Animation */
+        @keyframes pulseThink {
+            0%, 100% {
+                transform: scale(1) translateY(0px);
+                filter: brightness(1);
+            }
+            50% {
+                transform: scale(0.92, 0.72) translateY(-3px);
+                filter: brightness(1.35);
+            }
+        }
+
+        .is-thinking .zt-eye {
+            animation: pulseThink 1.1s infinite ease-in-out;
+        }
+        .is-thinking .eye-right .zt-eye {
+            animation-delay: 0.18s;
+        }
+
+        /* Speaking / Responding subtle bounce */
+        @keyframes speakBounce {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.08); }
+        }
+        .is-speaking .zt-eye {
+            animation: speakBounce 0.45s infinite ease-in-out;
+        }
+
+        /* Markdown Content Styling */
+        .prose-zt p {
+            margin-bottom: 0.75rem;
+            line-height: 1.65;
+        }
+        .prose-zt p:last-child {
+            margin-bottom: 0;
+        }
+        .prose-zt ul, .prose-zt ol {
+            margin-left: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+        .prose-zt ul { list-style-type: disc; }
+        .prose-zt ol { list-style-type: decimal; }
+        .prose-zt li {
+            margin-bottom: 0.35rem;
+            line-height: 1.6;
+        }
+        .prose-zt strong {
+            color: #f4f4f5;
+            font-weight: 600;
+        }
+        .prose-zt h1, .prose-zt h2, .prose-zt h3 {
+            color: #ffffff;
+            font-weight: 600;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .prose-zt h1 { font-size: 1.25rem; }
+        .prose-zt h2 { font-size: 1.125rem; }
+        .prose-zt h3 { font-size: 1rem; }
+        .prose-zt code:not(pre code) {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #e4e4e7;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+        }
+        .prose-zt pre {
+            margin: 0.85rem 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #27272a;
+            background: #0d0d11 !important;
+        }
+        .prose-zt pre code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            padding: 1rem !important;
+            display: block;
+            overflow-x: auto;
+        }
+        .prose-zt blockquote {
+            border-left: 3px solid var(--eye-primary);
+            padding-left: 0.85rem;
+            color: #a1a1aa;
+            font-style: italic;
+            margin: 0.75rem 0;
+        }
+
+        /* Ambient background glow */
+        .ambient-halo {
+            background: radial-gradient(circle, var(--eye-glow) 0%, rgba(9, 9, 11, 0) 70%);
+            transition: background 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-zinc-200 font-sans antialiased h-screen flex flex-col overflow-hidden selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-zinc-800/80 bg-obsidian/80 backdrop-blur-md z-30 px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+            <div id="brand-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8] transition-colors duration-300"></div>
+            <span class="font-semibold tracking-tight text-white text-base sm:text-lg">ZeroTouch</span>
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">v2.5 Core</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="clear-chat-btn" title="Start New Conversation" class="flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 px-3 py-1.5 rounded-xl transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span class="hidden sm:inline">Reset Session</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Prominent ZeroTouch Eyes Presence Stage -->
+    <section id="eyes-stage" class="relative w-full flex flex-col items-center justify-center pt-5 pb-3 px-4 shrink-0 select-none z-20 border-b border-zinc-900/90 bg-gradient-to-b from-zinc-950 to-obsidian">
+        <!-- Ambient Radial Glow Behind Eyes -->
+        <div class="ambient-halo absolute w-72 h-36 rounded-full pointer-events-none opacity-45 blur-2xl"></div>
+
+        <!-- Interactive Eye Pair -->
+        <div id="eyes-wrapper" class="relative flex items-center justify-center gap-7 sm:gap-10 py-2 cursor-pointer" title="Click to blink">
+            <!-- Left Eye -->
+            <div id="eye-left-container" class="eye-container eye-left">
+                <div class="zt-eye">
+                    <div class="eyelid-top"></div>
+                    <div class="eyelid-bottom"></div>
+                </div>
+            </div>
+            <!-- Right Eye -->
+            <div id="eye-right-container" class="eye-container eye-right">
+                <div class="zt-eye">
+                    <div class="eyelid-top"></div>
+                    <div class="eyelid-bottom"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status & Active Personality Pill -->
+        <div class="mt-2 flex items-center gap-2 text-xs font-medium text-zinc-400">
+            <span id="status-indicator" class="inline-block w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+            <span id="status-text" class="tracking-wide">Ready • Standard Mode</span>
+        </div>
+
+        <!-- Personality & Mode Selector Bar -->
+        <div class="mt-3.5 w-full max-w-2xl overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-center gap-1.5 pb-1 px-1">
+            <button data-mode="standard" class="mode-btn active shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border border-sky-500/40 bg-sky-500/15 text-sky-300 shadow-sm">
+                <span>✦</span> Standard
+            </button>
+            <button data-mode="analysis" class="mode-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800">
+                <span>◈</span> Deeper Analysis
+            </button>
+            <button data-mode="code" class="mode-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800">
+                <span>⌨</span> Code Friendly
+            </button>
+            <button data-mode="creative" class="mode-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800">
+                <span>✺</span> Creative Spark
+            </button>
+            <button data-mode="concise" class="mode-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800">
+                <span>⚡</span> Concise
+            </button>
+        </div>
+    </section>
+
+    <!-- Main Scrollable Chat Stream -->
+    <main id="chat-container" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6 scroll-smooth">
+        <div id="chat-messages" class="max-w-3xl mx-auto space-y-6 pb-4">
+            <!-- Initial Welcome Screen & Quick Starter Prompts -->
+            <div id="welcome-screen" class="flex flex-col items-center text-center py-6 sm:py-10 space-y-6">
+                <div class="space-y-2 max-w-md">
+                    <h1 class="text-xl sm:text-2xl font-semibold text-white tracking-tight">Hello, I'm ZeroTouch.</h1>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Switch my cognitive modes above to adapt how I think, reason, and respond. How can I assist you today?
+                    </p>
+                </div>
+
+                <!-- Starter Chips -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-2xl text-left">
+                    <button class="starter-chip group p-3.5 rounded-2xl bg-surface hover:bg-surfaceHover border border-zinc-800/90 hover:border-zinc-700 transition-all flex flex-col gap-1" data-mode="analysis" data-prompt="Break down the key architectural differences between monolithic and microservices architectures, including trade-offs.">
+                        <div class="flex items-center justify-between text-xs font-medium text-amber-400">
+                            <span>◈ Deeper Analysis</span>
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                        </div>
+                        <span class="text-xs text-zinc-300 line-clamp-2">Compare monolithic vs. microservices architectures with deep trade-offs</span>
+                    </button>
+
+                    <button class="starter-chip group p-3.5 rounded-2xl bg-surface hover:bg-surfaceHover border border-zinc-800/90 hover:border-zinc-700 transition-all flex flex-col gap-1" data-mode="code" data-prompt="Write a clean, debounced search input hook in React with TypeScript and explain how it prevents race conditions.">
+                        <div class="flex items-center justify-between text-xs font-medium text-emerald-400">
+                            <span>⌨ Code Friendly</span>
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                        </div>
+                        <span class="text-xs text-zinc-300 line-clamp-2">Build a debounced React TypeScript hook with clean edge-case handling</span>
+                    </button>
+
+                    <button class="starter-chip group p-3.5 rounded-2xl bg-surface hover:bg-surfaceHover border border-zinc-800/90 hover:border-zinc-700 transition-all flex flex-col gap-1" data-mode="creative" data-prompt="Pitch three original sci-fi short story concepts centered around an AI that communicates solely through visual light patterns.">
+                        <div class="flex items-center justify-between text-xs font-medium text-fuchsia-400">
+                            <span>✺ Creative Spark</span>
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                        </div>
+                        <span class="text-xs text-zinc-300 line-clamp-2">Brainstorm 3 original sci-fi concepts about a light-communicating AI</span>
+                    </button>
+
+                    <button class="starter-chip group p-3.5 rounded-2xl bg-surface hover:bg-surfaceHover border border-zinc-800/90 hover:border-zinc-700 transition-all flex flex-col gap-1" data-mode="concise" data-prompt="Give me 5 high-impact habits to improve daily focus and deep work.">
+                        <div class="flex items-center justify-between text-xs font-medium text-indigo-400">
+                            <span>⚡ Concise</span>
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                        </div>
+                        <span class="text-xs text-zinc-300 line-clamp-2">5 high-impact habits for daily focus in crisp bullet points</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Message Input Composer -->
+    <footer class="w-full bg-obsidian/90 backdrop-blur-md border-t border-zinc-900 px-4 py-3.5 sm:py-4 shrink-0 z-30">
+        <div class="max-w-3xl mx-auto">
+            <form id="chat-form" class="relative flex items-end gap-2 bg-surface border border-zinc-800 focus-within:border-zinc-600 rounded-2xl p-2 shadow-lg transition-colors">
+                <textarea 
+                    id="prompt-input" 
+                    rows="1" 
+                    placeholder="Ask ZeroTouch anything..." 
+                    class="w-full bg-transparent text-sm sm:text-base text-white placeholder-zinc-500 px-3 py-2 focus:outline-none resize-none max-h-36 leading-relaxed"
+                ></textarea>
+                <button 
+                    type="submit" 
+                    id="send-btn" 
+                    disabled
+                    class="p-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-zinc-950 font-semibold transition-all shrink-0 flex items-center justify-center active:scale-95"
+                    title="Send Message"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14M12 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </form>
+            <div class="mt-2 text-center">
+                <p class="text-[11px] text-zinc-500">ZeroTouch adapts dynamically to your selected mode. Press <kbd class="px-1.5 py-0.5 text-[10px] bg-zinc-900 border border-zinc-800 rounded text-zinc-400">Enter</kbd> to send.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Banner (Non-intrusive replacement for alert) -->
+    <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 border border-zinc-700 text-xs text-zinc-200 shadow-xl transition-all">
+        <span id="toast-message">Copied to clipboard</span>
+    </div>
+
+    <script>
+        /**
+         * ZeroTouch AI Assistant Application Logic
+         * Handles:
+         * 1. Expressive Dual-Eye Tracking, Blinking, Mode Morphing & Thinking States
+         * 2. Mode Configuration & Dynamic System Instructions
+         * 3. Gemini API Integration with Exponential Backoff
+         * 4. Markdown + Syntax Highlighting & Copyable Code Blocks
+         */
+
+        // --- 1. Mode Definitions & Visual Themes ---
+        const MODES = {
+            standard: {
+                id: 'standard',
+                label: 'Standard Mode',
+                primaryColor: '#38bdf8', // Cyan-400
+                glowColor: 'rgba(56, 189, 248, 0.45)',
+                badgeClass: 'border-sky-500/40 bg-sky-500/15 text-sky-300',
+                dotClass: 'bg-sky-400',
+                btnBg: 'bg-sky-500 hover:bg-sky-400',
+                eyeClass: '',
+                systemInstruction: "You are ZeroTouch, a sleek, intelligent, and helpful AI assistant. Provide clear, well-structured, balanced, and accurate responses. Use clean Markdown formatting when appropriate."
+            },
+            analysis: {
+                id: 'analysis',
+                label: 'Deeper Analysis',
+                primaryColor: '#fbbf24', // Amber-400
+                glowColor: 'rgba(251, 191, 36, 0.45)',
+                badgeClass: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+                dotClass: 'bg-amber-400',
+                btnBg: 'bg-amber-500 hover:bg-amber-400',
+                eyeClass: 'mode-analysis',
+                systemInstruction: "You are ZeroTouch operating in Deeper Analysis mode. Think critically, break problems down step-by-step, examine underlying assumptions, evaluate multiple perspectives, and provide thorough, structured, and rigorous reasoning."
+            },
+            code: {
+                id: 'code',
+                label: 'Code Friendly',
+                primaryColor: '#34d399', // Emerald-400
+                glowColor: 'rgba(52, 211, 153, 0.45)',
+                badgeClass: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+                dotClass: 'bg-emerald-400',
+                btnBg: 'bg-emerald-500 hover:bg-emerald-400',
+                eyeClass: 'mode-code',
+                systemInstruction: "You are ZeroTouch operating in Code Friendly developer mode. Prioritize clean, production-ready, well-commented code, architectural best practices, edge-case awareness, and technical precision. Always wrap code in properly tagged Markdown code blocks."
+            },
+            creative: {
+                id: 'creative',
+                label: 'Creative Spark',
+                primaryColor: '#e879f9', // Fuchsia-400
+                glowColor: 'rgba(232, 121, 249, 0.45)',
+                badgeClass: 'border-fuchsia-500/40 bg-fuchsia-500/15 text-fuchsia-300',
+                dotClass: 'bg-fuchsia-400',
+                btnBg: 'bg-fuchsia-500 hover:bg-fuchsia-400',
+                eyeClass: 'mode-creative',
+                systemInstruction: "You are ZeroTouch operating in Creative Spark mode. Be imaginative, vivid, expressive, and original. Offer fresh metaphors, unexpected angles, and inspiring ideas while staying helpful and coherent."
+            },
+            concise: {
+                id: 'concise',
+                label: 'Concise Mode',
+                primaryColor: '#818cf8', // Indigo-400
+                glowColor: 'rgba(129, 140, 248, 0.45)',
+                badgeClass: 'border-indigo-500/40 bg-indigo-500/15 text-indigo-300',
+                dotClass: 'bg-indigo-400',
+                btnBg: 'bg-indigo-500 hover:bg-indigo-400',
+                eyeClass: 'mode-concise',
+                systemInstruction: "You are ZeroTouch operating in Concise mode. Deliver maximum signal with minimum noise. Use crisp bullet points, short sentences, and direct answers. Eliminate fluff and lengthy introductions."
+            }
+        };
+
+        // --- 2. Application State ---
+        let currentMode = 'standard';
+        let isGenerating = false;
+        let conversationHistory = []; // Stores { role: 'user' | 'model', parts: [{ text: '...' }] }
+
+        // --- 3. DOM References ---
+        const eyesWrapper = document.getElementById('eyes-wrapper');
+        const eyeLeftContainer = document.getElementById('eye-left-container');
+        const eyeRightContainer = document.getElementById('eye-right-container');
+        const statusIndicator = document.getElementById('status-indicator');
+        const statusText = document.getElementById('status-text');
+        const brandDot = document.getElementById('brand-dot');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const chatContainer = document.getElementById('chat-container');
+        const chatMessages = document.getElementById('chat-messages');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const chatForm = document.getElementById('chat-form');
+        const promptInput = document.getElementById('prompt-input');
+        const sendBtn = document.getElementById('send-btn');
+        const clearChatBtn = document.getElementById('clear-chat-btn');
+        const starterChips = document.querySelectorAll('.starter-chip');
+
+        // --- 4. Markdown & Code Highlighting Setup ---
+        marked.setOptions({
+            breaks: true,
+            gfm: true,
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        return hljs.highlight(code, { language: lang }).value;
+                    } catch (e) {}
+                }
+                return hljs.highlightAuto(code).value;
+            }
+        });
+
+        // --- 5. ZeroTouch Eyes Animation Engine ---
+        function triggerBlink() {
+            if (isGenerating) return; // Don't interrupt thinking squint
+            eyesWrapper.classList.add('is-blinking');
+            setTimeout(() => {
+                eyesWrapper.classList.remove('is-blinking');
+            }, 145);
+        }
+
+        // Natural randomized blinking loop
+        function scheduleNextBlink() {
+            const nextDelay = Math.random() * 4200 + 2200; // 2.2s to 6.4s
+            setTimeout(() => {
+                triggerBlink();
+                // Occasional double-blink for lifelike personality
+                if (Math.random() < 0.18) {
+                    setTimeout(triggerBlink, 240);
+                }
+                scheduleNextBlink();
+            }, nextDelay);
+        }
+        scheduleNextBlink();
+
+        // Click eyes to manually blink
+        eyesWrapper.addEventListener('click', triggerBlink);
+
+        // Smooth Eye Gaze Tracking (Mouse & Touch)
+        function updateEyeGaze(clientX, clientY) {
+            if (isGenerating) return;
+            const rect = eyesWrapper.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const deltaX = clientX - centerX;
+            const deltaY = clientY - centerY;
+
+            // Clamp maximum movement radius so eyes stay comfortably inside stage
+            const maxMoveX = 14;
+            const maxMoveY = 9;
+            const moveX = Math.max(-maxMoveX, Math.min(maxMoveX, deltaX / 28));
+            const moveY = Math.max(-maxMoveY, Math.min(maxMoveY, deltaY / 28));
+
+            eyeLeftContainer.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            eyeRightContainer.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        }
+
+        window.addEventListener('mousemove', (e) => updateEyeGaze(e.clientX, e.clientY));
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                updateEyeGaze(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        // Reset gaze to center when cursor leaves window
+        document.addEventListener('mouseleave', () => {
+            eyeLeftContainer.style.transform = 'translate(0px, 0px)';
+            eyeRightContainer.style.transform = 'translate(0px, 0px)';
+        });
+
+        function setEyeState(state) {
+            eyesWrapper.classList.remove('is-thinking', 'is-speaking');
+            const modeConfig = MODES[currentMode];
+
+            if (state === 'thinking') {
+                eyesWrapper.classList.add('is-thinking');
+                eyeLeftContainer.style.transform = 'translate(0px, -2px)';
+                eyeRightContainer.style.transform = 'translate(0px, -2px)';
+                statusText.textContent = `Thinking • ${modeConfig.label}...`;
+            } else if (state === 'speaking') {
+                eyesWrapper.classList.add('is-speaking');
+                statusText.textContent = `Responding • ${modeConfig.label}`;
+            } else {
+                statusText.textContent = `Ready • ${modeConfig.label}`;
+            }
+        }
+
+        // --- 6. Mode Switching Logic ---
+        function setMode(modeKey) {
+            if (!MODES[modeKey]) return;
+            currentMode = modeKey;
+            const config = MODES[modeKey];
+
+            // Update CSS variables for eye color & ambient glow
+            document.documentElement.style.setProperty('--eye-primary', config.primaryColor);
+            document.documentElement.style.setProperty('--eye-glow', config.glowColor);
+
+            // Update eye shape classes
+            eyesWrapper.classList.remove('mode-analysis', 'mode-code', 'mode-creative', 'mode-concise');
+            if (config.eyeClass) {
+                eyesWrapper.classList.add(config.eyeClass);
+            }
+
+            // Update header dot & send button accent
+            brandDot.className = `w-2.5 h-2.5 rounded-full transition-colors duration-300 ${config.dotClass}`;
+            statusIndicator.className = `inline-block w-1.5 h-1.5 rounded-full animate-pulse ${config.dotClass}`;
+            sendBtn.className = `p-2.5 rounded-xl ${config.btnBg} disabled:bg-zinc-800 disabled:text-zinc-600 text-zinc-950 font-semibold transition-all shrink-0 flex items-center justify-center active:scale-95`;
+
+            // Update Mode Selector Pill styling
+            modeButtons.forEach(btn => {
+                const btnMode = btn.getAttribute('data-mode');
+                if (btnMode === modeKey) {
+                    btn.className = `mode-btn active shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border ${config.badgeClass} shadow-sm`;
+                } else {
+                    btn.className = `mode-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800`;
+                }
+            });
+
+            if (!isGenerating) {
+                statusText.textContent = `Ready • ${config.label}`;
+                triggerBlink();
+            }
+        }
+
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => setMode(btn.getAttribute('data-mode')));
+        });
+
+        // --- 7. Toast Notification Helper ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2200);
+        }
+
+        // --- 8. Chat UI Rendering & Markdown Enhancement ---
+        function scrollToBottom() {
+            chatContainer.scrollTo({
+                top: chatContainer.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function enhanceCodeBlocks(container) {
+            const preBlocks = container.querySelectorAll('pre');
+            preBlocks.forEach(pre => {
+                if (pre.querySelector('.copy-code-btn')) return;
+
+                const codeEl = pre.querySelector('code');
+                const wrapper = document.createElement('div');
+                wrapper.className = 'relative group';
+
+                // Extract language class if available
+                let langLabel = 'code';
+                if (codeEl && codeEl.className) {
+                    const match = codeEl.className.match(/language-(\w+)/);
+                    if (match) langLabel = match[1];
+                }
+
+                // Header bar for code block
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between px-3.5 py-1.5 bg-zinc-900/90 border-b border-zinc-800 text-[11px] font-mono text-zinc-400';
+                header.innerHTML = `
+                    <span>${langLabel}</span>
+                    <button type="button" class="copy-code-btn flex items-center gap-1 text-zinc-400 hover:text-white transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>Copy</span>
+                    </button>
+                `;
+
+                const copyBtn = header.querySelector('.copy-code-btn');
+                copyBtn.addEventListener('click', () => {
+                    const textToCopy = codeEl ? codeEl.innerText : pre.innerText;
+                    const tempArea = document.createElement('textarea');
+                    tempArea.value = textToCopy;
+                    document.body.appendChild(tempArea);
+                    tempArea.select();
+                    try {
+                        document.execCommand('copy');
+                        copyBtn.innerHTML = `<span class="text-emerald-400">✓ Copied</span>`;
+                        showToast('Code copied to clipboard');
+                        setTimeout(() => {
+                            copyBtn.innerHTML = `
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                <span>Copy</span>
+                            `;
+                        }, 1800);
+                    } catch (err) {
+                        showToast('Unable to copy');
+                    }
+                    document.body.removeChild(tempArea);
+                });
+
+                pre.insertBefore(header, pre.firstChild);
+            });
+        }
+
+        function appendUserMessage(text) {
+            if (welcomeScreen) {
+                welcomeScreen.style.display = 'none';
+            }
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex justify-end animate-fadeIn';
+            msgDiv.innerHTML = `
+                <div class="max-w-[85%] sm:max-w-[75%] bg-zinc-800/90 border border-zinc-700/70 text-zinc-100 px-4 py-3 rounded-2xl rounded-br-sm text-sm sm:text-[15px] leading-relaxed shadow-sm whitespace-pre-wrap"></div>
+            `;
+            msgDiv.querySelector('div').textContent = text;
+            chatMessages.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function appendThinkingBubble() {
+            const modeConfig = MODES[currentMode];
+            const bubbleId = 'thinking-' + Date.now();
+            const msgDiv = document.createElement('div');
+            msgDiv.id = bubbleId;
+            msgDiv.className = 'flex items-start gap-3';
+            msgDiv.innerHTML = `
+                <div class="w-7 h-7 rounded-xl bg-surface border border-zinc-800 flex items-center justify-center shrink-0 mt-0.5">
+                    <div class="flex gap-1">
+                        <span class="w-1.5 h-2.5 rounded-full ${modeConfig.dotClass} animate-pulse"></span>
+                        <span class="w-1.5 h-2.5 rounded-full ${modeConfig.dotClass} animate-pulse" style="animation-delay: 0.15s"></span>
+                    </div>
+                </div>
+                <div class="bg-surface border border-zinc-800/90 px-4 py-3 rounded-2xl rounded-tl-sm text-sm text-zinc-400 flex items-center gap-2">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce"></span>
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce" style="animation-delay: 0.15s"></span>
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce" style="animation-delay: 0.3s"></span>
+                    <span class="text-xs ml-1 text-zinc-500">ZeroTouch is synthesizing...</span>
+                </div>
+            `;
+            chatMessages.appendChild(msgDiv);
+            scrollToBottom();
+            return bubbleId;
+        }
+
+        function appendAssistantMessage(markdownText, modeUsed) {
+            const modeConfig = MODES[modeUsed] || MODES.standard;
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex items-start gap-3';
+
+            const parsedHtml = marked.parse(markdownText);
+
+            msgDiv.innerHTML = `
+                <div class="w-7 h-7 rounded-xl bg-surface border border-zinc-800 flex items-center justify-center shrink-0 mt-0.5 shadow-sm" title="ZeroTouch (${modeConfig.label})">
+                    <div class="flex gap-1">
+                        <span class="w-1.5 h-2.5 rounded-full ${modeConfig.dotClass}"></span>
+                        <span class="w-1.5 h-2.5 rounded-full ${modeConfig.dotClass}"></span>
+                    </div>
+                </div>
+                <div class="flex-1 min-w-0 bg-surface/90 border border-zinc-800/90 px-4 py-3.5 rounded-2xl rounded-tl-sm text-sm sm:text-[15px] text-zinc-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-zinc-800/70">
+                        <span class="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full ${modeConfig.dotClass}"></span>
+                            ZeroTouch • ${modeConfig.label}
+                        </span>
+                        <button class="copy-msg-btn text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors">Copy</button>
+                    </div>
+                    <div class="prose-zt break-words">${parsedHtml}</div>
+                </div>
+            `;
+
+            // Copy full response button handler
+            const copyMsgBtn = msgDiv.querySelector('.copy-msg-btn');
+            copyMsgBtn.addEventListener('click', () => {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = markdownText;
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Response copied to clipboard');
+                } catch (e) {}
+                document.body.removeChild(tempArea);
+            });
+
+            enhanceCodeBlocks(msgDiv);
+            chatMessages.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        // --- 9. Gemini API Integration with Exponential Backoff ---
+        async function callGeminiAPI(userPrompt, activeModeKey) {
+            const apiKey ="AQ.Ab8RN6ItXhohtSnvkkfVJWahMj12Dnw3ihrokj-qK58qQ17o3A"; // Runtime-provided API key
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const modeConfig = MODES[activeModeKey];
+
+            // Add user message to conversation history
+            const updatedHistory = [
+                ...conversationHistory,
+                { role: 'user', parts: [{ text: userPrompt }] }
+            ];
+
+            const payload = {
+                contents: updatedHistory,
+                systemInstruction: {
+                    parts: [{ text: modeConfig.systemInstruction }]
+                }
+            };
+
+            const maxRetries = 4;
+            let delay = 1000;
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 || response.status >= 500) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.error?.message || `API Error (${response.status})`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+                    const responseText = candidate?.content?.parts?.[0]?.text;
+
+                    if (!responseText) {
+                        throw new Error("Received an empty response from ZeroTouch core.");
+                    }
+
+                    // Commit turn to conversation history
+                    conversationHistory = [
+                        ...updatedHistory,
+                        { role: 'model', parts: [{ text: responseText }] }
+                    ];
+
+                    return responseText;
+
+                } catch (error) {
+                    if (attempt === maxRetries) {
+                        throw error;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Exponential backoff: 1s, 2s, 4s, 8s
+                }
+            }
+        }
+
+        // --- 10. Input Handling & Submission ---
+        async function handleUserSubmit(promptText) {
+            const trimmed = promptText.trim();
+            if (!trimmed || isGenerating) return;
+
+            isGenerating = true;
+            const activeModeSnapshot = currentMode;
+
+            // Reset textarea
+            promptInput.value = '';
+            promptInput.style.height = 'auto';
+            sendBtn.disabled = true;
+
+            // Render user message & start eye thinking animation
+            appendUserMessage(trimmed);
+            setEyeState('thinking');
+            const thinkingId = appendThinkingBubble();
+
+            try {
+                const replyText = await callGeminiAPI(trimmed, activeModeSnapshot);
+
+                // Remove thinking bubble
+                const thinkingEl = document.getElementById(thinkingId);
+                if (thinkingEl) thinkingEl.remove();
+
+                // Brief speaking animation on eyes while displaying response
+                setEyeState('speaking');
+                appendAssistantMessage(replyText, activeModeSnapshot);
+
+                setTimeout(() => {
+                    isGenerating = false;
+                    setEyeState('ready');
+                    sendBtn.disabled = promptInput.value.trim().length === 0;
+                }, 900);
+
+            } catch (err) {
+                const thinkingEl = document.getElementById(thinkingId);
+                if (thinkingEl) thinkingEl.remove();
+
+                appendAssistantMessage(
+                    `⚠️ **Connection Interrupted**\n\nI encountered an issue reaching my neural core: \`${err.message}\`. Please try sending your message again.`,
+                    activeModeSnapshot
+                );
+
+                isGenerating = false;
+                setEyeState('ready');
+                sendBtn.disabled = promptInput.value.trim().length === 0;
+            }
+        }
+
+        // Auto-resize textarea height
+        promptInput.addEventListener('input', () => {
+            promptInput.style.height = 'auto';
+            promptInput.style.height = Math.min(promptInput.scrollHeight, 144) + 'px';
+            sendBtn.disabled = isGenerating || promptInput.value.trim().length === 0;
+        });
+
+        // Submit on Enter (Shift+Enter for newline)
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!sendBtn.disabled) {
+                    handleUserSubmit(promptInput.value);
+                }
+            }
+        });
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleUserSubmit(promptInput.value);
+        });
+
+        // Starter Chips Click Handler
+        starterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const targetMode = chip.getAttribute('data-mode');
+                const prompt = chip.getAttribute('data-prompt');
+                if (targetMode) setMode(targetMode);
+                handleUserSubmit(prompt);
+            });
+        });
+
+        // Reset Session Handler
+        clearChatBtn.addEventListener('click', () => {
+            if (isGenerating) return;
+            conversationHistory = [];
+            // Remove all messages except welcomeScreen
+            Array.from(chatMessages.children).forEach(child => {
+                if (child.id !== 'welcome-screen') {
+                    child.remove();
+                }
+            });
+            if (welcomeScreen) {
+                welcomeScreen.style.display = 'flex';
+            }
+            triggerBlink();
+            showToast('Conversation cleared');
+        });
+
+        // Initialize Default Mode
+        setMode('standard');
+    </script>
+<style>
+  #zt-mic-zone {
+    position: fixed;
+    bottom: 92px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    z-index: 9999;
+    pointer-events: none;
+  }
+  #zt-mic-btn {
+    width: 58px;
+    height: 58px;
+    border: 1px solid #3f3f46;
+    border-radius: 50%;
+    background: #27272a;
+    color: #f4f4f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+  #zt-mic-btn:hover {
+    background: #323238;
+  }
+  #zt-mic-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #zt-mic-btn.listening {
+    background: #dc2626;
+    border-color: #f87171;
+    color: #ffffff;
+    animation: zt-pulse 1s infinite;
+  }
+  #zt-voice-reply {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    max-height: 26vh;
+    overflow-y: auto;
+    background: rgba(18, 18, 22, 0.92);
+    border: 1px solid #2e2e34;
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #f4f4f5;
+    font-family: system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    display: none;
+    z-index: 9998;
+  }
+  @keyframes zt-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+</style>
+
+<div id="zt-voice-reply"></div>
+
+<div id="zt-mic-zone">
+  <button id="zt-mic-btn" type="button" aria-label="Talk to ZeroTouch">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+      <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+      <line x1="12" y1="18" x2="12" y2="21"></line>
+      <line x1="8" y1="21" x2="16" y2="21"></line>
+    </svg>
+  </button>
+</div>
+
+<script>
+</body>
+</html>
