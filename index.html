@@ -253,7 +253,7 @@
         }
     </style>
 </head>
-<body class="bg-obsidian text-zinc-200 font-sans antialiased h-screen flex flex-col overflow-hidden selection:bg-sky-500/30 selection:text-sky-200">
+<body class="bg-obsidian text-zinc-200 font-sans antialiased h-[100dvh] min-h-[100dvh] flex flex-col overflow-hidden selection:bg-sky-500/30 selection:text-sky-200">
 
     <!-- Top Navigation Bar -->
     <header class="w-full border-b border-zinc-800/80 bg-obsidian/80 backdrop-blur-md z-30 px-4 py-3 flex items-center justify-between shrink-0">
@@ -321,7 +321,7 @@
     </section>
 
     <!-- Main Scrollable Chat Stream -->
-    <main id="chat-container" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6 scroll-smooth">
+    <main id="chat-container" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-6 space-y-6 scroll-smooth">
         <div id="chat-messages" class="max-w-3xl mx-auto space-y-6 pb-4">
             <!-- Initial Welcome Screen & Quick Starter Prompts -->
             <div id="welcome-screen" class="flex flex-col items-center text-center py-6 sm:py-10 space-y-6">
@@ -371,12 +371,14 @@
     </main>
 
     <!-- Bottom Message Input Composer -->
-    <footer class="w-full bg-obsidian/90 backdrop-blur-md border-t border-zinc-900 px-4 py-3.5 sm:py-4 shrink-0 z-30">
+    <footer class="w-full bg-obsidian/95 backdrop-blur-md border-t border-zinc-800 px-4 py-3.5 sm:py-4 shrink-0 z-30">
         <div class="max-w-3xl mx-auto">
             <form id="chat-form" class="relative flex items-end gap-2 bg-surface border border-zinc-800 focus-within:border-zinc-600 rounded-2xl p-2 shadow-lg transition-colors">
                 <textarea 
                     id="prompt-input" 
                     rows="1" 
+                    aria-label="Message ZeroTouch"
+                    autocomplete="off"
                     placeholder="Ask ZeroTouch anything..." 
                     class="w-full bg-transparent text-sm sm:text-base text-white placeholder-zinc-500 px-3 py-2 focus:outline-none resize-none max-h-36 leading-relaxed"
                 ></textarea>
@@ -787,7 +789,12 @@
 
         // --- 9. Gemini API Integration with Exponential Backoff ---
         async function callGeminiAPI(userPrompt, activeModeKey) {
-            const apiKey ="AQ.Ab8RN6ItXhohtSnvkkfVJWahMj12Dnw3ihrokj-qK58qQ17o3A"; // Runtime-provided API key
+            // Add your Gemini API key here for private/local testing only.
+            // Do NOT publish a real API key in a public GitHub repository or public HTML.
+            const apiKey = "PASTE_YOUR_GEMINI_API_KEY_HERE";
+            if (!apiKey || apiKey === "PASTE_YOUR_GEMINI_API_KEY_HERE") {
+                throw new Error("Gemini API key is not configured. Add your key in the callGeminiAPI function.");
+            }
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
             const modeConfig = MODES[activeModeKey];
 
@@ -951,87 +958,5 @@
         // Initialize Default Mode
         setMode('standard');
     </script>
-<style>
-  #zt-mic-zone {
-    position: fixed;
-    bottom: 92px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    z-index: 9999;
-    pointer-events: none;
-  }
-  #zt-mic-btn {
-    width: 58px;
-    height: 58px;
-    border: 1px solid #3f3f46;
-    border-radius: 50%;
-    background: #27272a;
-    color: #f4f4f5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    pointer-events: auto;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-  }
-  #zt-mic-btn:hover {
-    background: #323238;
-  }
-  #zt-mic-btn svg {
-    width: 24px;
-    height: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  #zt-mic-btn.listening {
-    background: #dc2626;
-    border-color: #f87171;
-    color: #ffffff;
-    animation: zt-pulse 1s infinite;
-  }
-  #zt-voice-reply {
-    position: fixed;
-    top: 16px;
-    left: 16px;
-    right: 16px;
-    max-height: 26vh;
-    overflow-y: auto;
-    background: rgba(18, 18, 22, 0.92);
-    border: 1px solid #2e2e34;
-    border-radius: 12px;
-    padding: 12px 14px;
-    color: #f4f4f5;
-    font-family: system-ui, sans-serif;
-    font-size: 15px;
-    line-height: 1.45;
-    display: none;
-    z-index: 9998;
-  }
-  @keyframes zt-pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.08); }
-  }
-</style>
-
-<div id="zt-voice-reply"></div>
-
-<div id="zt-mic-zone">
-  <button id="zt-mic-btn" type="button" aria-label="Talk to ZeroTouch">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="9" y="3" width="6" height="11" rx="3"></rect>
-      <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
-      <line x1="12" y1="18" x2="12" y2="21"></line>
-      <line x1="8" y1="21" x2="16" y2="21"></line>
-    </svg>
-  </button>
-</div>
-
-<script>
 </body>
 </html>
